@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="dark oled">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description"
+    content="Stream the latest movies and TV shows in HD quality. Watch anywhere, anytime with M-Zone." />
+
+  <!-- Favicon - Discord Image -->
+  <link rel="icon" type="image/png"
+    href="https://cdn.discordapp.com/attachments/1336074276264083497/1490095167468863518/Gemini_Generated_Image_wqd7ecwqd7ecwqd7.png?ex=69d2cec4&is=69d17d44&hm=c81e412412d2480b30e1647270f5b0db6ffbb4785de17eb3433a077483b41648&" />
+  <link rel="shortcut icon" type="image/png"
+    href="https://cdn.discordapp.com/attachments/1336074276264083497/1490095167468863518/Gemini_Generated_Image_wqd7ecwqd7ecwqd7.png?ex=69d2cec4&is=69d17d44&hm=c81e412412d2480b30e1647270f5b0db6ffbb4785de17eb3433a077483b41648&" />
+
+  <!-- Apple Touch Icon for iOS -->
+  <link rel="apple-touch-icon"
+    href="https://cdn.discordapp.com/attachments/1336074276264083497/1490095167468863518/Gemini_Generated_Image_wqd7ecwqd7ecwqd7.png?ex=69d2cec4&is=69d17d44&hm=c81e412412d2480b30e1647270f5b0db6ffbb4785de17eb3433a077483b41648&" />
+
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;700&family=Montserrat:wght@400;500;700&family=Poppins:wght@400;500;700&subset=latin&display=swap"
+    rel="stylesheet">
+
+  <title>M-Zone - Watch Movies & Shows Online</title>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('app-settings');
+        var accent = 'red';
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.accentColor === 'string' && parsed.accentColor.trim()) {
+            accent = parsed.accentColor.trim();
+          }
+        }
+        var root = document.documentElement;
+        root.style.setProperty('--color-primary', 'var(--color-' + accent + '-500)');
+        root.style.setProperty('--color-primary-hover', 'var(--color-' + accent + '-600)');
+        root.style.setProperty('--color-primary-light', 'var(--color-' + accent + '-400)');
+      } catch (e) {
+        var fallbackRoot = document.documentElement;
+        fallbackRoot.style.setProperty('--color-primary', 'var(--color-red-500)');
+        fallbackRoot.style.setProperty('--color-primary-hover', 'var(--color-red-600)');
+        fallbackRoot.style.setProperty('--color-primary-light', 'var(--color-red-400)');
+      }
+    })();
+  </script>
+  <script type="module" crossorigin src="/assets/index-Ca1-QCZP.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CnyFGcxI.css">
+</head>
+
+<body>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-KXVDF9YKG4"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-KXVDF9YKG4');
+  </script>
+  <!-- Google tag above -->
+
+  <div id="root"></div>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon='{"token": "90e97620e8784a808f1186dea9837843"}'></script>
+</body>
+
+</html>
