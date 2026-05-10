@@ -39,12 +39,13 @@ const ContentCard = ({ item, onPlay }) => {
       }}
       onClick={() => onPlay && onPlay(item)}
     >
-      {/* Thumbnail */}
       <div style={{
         position: 'relative',
         width: '100%',
         aspectRatio: '16/9',
-        background: gradient,
+        background: item.backdrop_url || item.poster_url 
+          ? `url(${item.backdrop_url || item.poster_url}) center/cover no-repeat` 
+          : gradient,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -99,10 +100,27 @@ const ContentCard = ({ item, onPlay }) => {
           </span>
         </div>
 
-        {/* HD badge */}
+        {/* Rating and HD badges */}
         <div style={{
           position: 'absolute', bottom: '0.75rem', right: '0.75rem', zIndex: 3,
+          display: 'flex', gap: '0.5rem', alignItems: 'center'
         }}>
+          {item.rating && (
+            <span style={{
+              background: 'rgba(0,0,0,0.65)',
+              backdropFilter: 'blur(4px)',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              fontSize: '0.65rem',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '3px',
+              color: 'white'
+            }}>
+              <Star size={10} fill="#FFB800" color="#FFB800" /> {(item.rating).toFixed(1)}
+            </span>
+          )}
           <span style={{
             background: 'rgba(0,0,0,0.55)',
             backdropFilter: 'blur(4px)',

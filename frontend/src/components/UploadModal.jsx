@@ -55,7 +55,6 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
     const item = files.find(f => f.id === id);
     if (!item) return;
 
-    // Use current title for search
     const data = await TMDBService.searchContent(item.title, contentType);
     if (data) {
       setFiles(prev => prev.map(f => f.id === id ? {
@@ -63,6 +62,10 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
         title: data.title,
         description: data.description,
         posterUrl: data.posterPath,
+        backdropUrl: data.backdropPath,
+        releaseDate: data.releaseDate,
+        rating: data.rating,
+        tmdbId: data.tmdbId,
         metadataFetched: true
       } : f));
     }
@@ -99,7 +102,11 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
           type: contentType,
           season: item.season,
           episode: item.episode,
-          poster_url: item.posterUrl
+          poster_url: item.posterUrl,
+          backdrop_url: item.backdropUrl,
+          release_date: item.releaseDate,
+          rating: item.rating,
+          tmdb_id: item.tmdbId
         }, item.file);
       }
       setStatus('success');

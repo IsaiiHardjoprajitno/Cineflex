@@ -16,7 +16,7 @@ const ContentService = {
   },
 
   async uploadContent(metadata, file) {
-    const { title, description, type = 'movie', season, episode } = metadata;
+    const { title, description, type = 'movie', season, episode, poster_url, backdrop_url, release_date, rating, tmdb_id } = metadata;
 
     // 1. Build a clean, unique filename
     const fileExt    = file.name.split('.').pop().toLowerCase();
@@ -45,6 +45,11 @@ const ContentService = {
       description: description?.trim() || null,
       file_url:    publicUrl,
       type,
+      poster_url:  poster_url || null,
+      backdrop_url: backdrop_url || null,
+      release_date: release_date || null,
+      rating:      rating || null,
+      tmdb_id:     tmdb_id || null
     };
 
     if (type === 'tvshow') {
