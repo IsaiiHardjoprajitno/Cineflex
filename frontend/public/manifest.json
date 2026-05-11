@@ -1,0 +1,16 @@
+{
+  "name": "Cineflex",
+  "short_name": "Cineflex",
+  "description": "Stream the latest movies and TV shows in HD quality.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#FF2B2B",
+  "icons": [
+    {
+      "src": "https://cdn.discordapp.com/attachments/1336074276264083497/1490095167468863518/Gemini_Generated_Image_wqd7ecwqd7ecwqd7.png?ex=69d2cec4&is=69d17d44&hm=c81e412412d2480b30e1647270f5b0db6ffbb4785de17eb3433a077483b41648&",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

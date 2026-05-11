@@ -44,6 +44,7 @@ const ContentService = {
       title:       title.trim(),
       description: description?.trim() || null,
       file_url:    publicUrl,
+      storage_path: filePath, // Added for easier deletion
       type,
       poster_url:  poster_url || null,
       backdrop_url: backdrop_url || null,
@@ -68,6 +69,150 @@ const ContentService = {
     }
 
     return data?.[0] ?? null;
+  },
+
+  async deleteContent(id, storagePath) {
+    // 1. Delete from Storage
+    if (storagePath) {
+      const { error: storageError } = await supabase.storage
+        .from('movies')
+        .remove([storagePath]);
+      
+      if (storageError) {
+        console.error('Error deleting from storage:', storageError);
+      }
+    }
+
+    // 2. Delete from DB
+    const { error: dbError } = await supabase
+      .from('movies')
+      .delete()
+      .eq('id', id);
+
+    if (dbError) {
+      console.error('Error deleting from DB:', dbError);
+      throw dbError;
+    }
+    
+    return true;
+  },
+
+  async toggleWatchlist(userId, contentId) {
+    if (!userId) throw new Error('Auth required');
+
+    const { data: existing } = await supabase
+      .from('watchlist')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('content_id', contentId)
+      .maybeSingle();
+
+    if (existing) {
+      const { error } = await supabase
+        .from('watchlist')
+        .delete()
+        .eq('id', existing.id);
+      if (error) throw error;
+      return false;
+    } else {
+      const { error } = await supabase
+        .from('watchlist')
+        .insert([{ user_id: userId, content_id: contentId }]);
+      if (error) throw error;
+      return true;
+    }
+  },
+
+  async getWatchlist(userId) {
+    if (!userId) return [];
+    
+    const { data, error } = await supabase
+      .from('watchlist')
+      .select('content_id, movies(*)')
+      .eq('user_id', userId);
+    
+    if (error) {
+      console.error('Watchlist fetch error:', error);
+      return [];
+    }
+    
+    // Flatten the joined results
+    return data.map(item => item.movies).filter(Boolean);
+  },
+
+  async saveProgress(userId, contentId, seconds) {
+    if (!userId) return;
+    const { error } = await supabase
+      .from('watch_history')
+      .upsert({ 
+        user_id: userId, 
+        content_id: contentId, 
+        last_position: Math.floor(seconds),
+        updated_at: new Date().toISOString()
+      }, { 
+        onConflict: 'user_id, content_id' 
+      });
+    
+    if (error) console.error('Error saving progress:', error);
+  },
+
+  async getWatchHistory(userId) {
+    if (!userId) return [];
+    
+    const { data, error } = await supabase
+      .from('watch_history')
+      .select('last_position, movies(*)')
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: false })
+      .limit(10);
+    
+    if (error) {
+      console.error('Watch history fetch error:', error);
+      return [];
+    }
+    
+    return data.map(item => ({
+      ...item.movies,
+      last_position: item.last_position
+    })).filter(item => item.id);
+  },
+
+  // ─── Profiles ───
+  async getProfile(userId) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+
+  async updateProfile(profile) {
+    const { error } = await supabase
+      .from('profiles')
+      .upsert(profile);
+    if (error) throw error;
+  },
+
+  // ─── Reviews ───
+  async getReviews(contentId) {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('*, profiles(username, avatar_url)')
+      .eq('content_id', contentId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+
+  async createReview(review) {
+    const { data, error } = await supabase
+      .from('reviews')
+      .upsert(review)
+      .select();
+    if (error) throw error;
+    return data?.[0];
   },
 
 };

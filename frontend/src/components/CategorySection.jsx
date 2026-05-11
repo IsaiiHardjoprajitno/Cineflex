@@ -71,7 +71,7 @@ const CategorySection = ({ title, subtitle, items = [], onPlay }) => {
         }}
       >
         {items.length > 0 ? items.map(item => (
-          <div key={item.id} style={{ minWidth: '280px', flexShrink: 0 }}>
+          <div key={item.id} style={{ minWidth: '180px', flexShrink: 0 }}>
             <ContentCard item={item} onPlay={onPlay} />
           </div>
         )) : (

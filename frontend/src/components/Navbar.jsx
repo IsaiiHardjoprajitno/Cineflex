@@ -3,7 +3,7 @@ import { Home, Grid, ChevronDown, Search, Film, Tv, Ghost, LayoutGrid, Zap, Smil
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../supabaseClient';
 
-const Navbar = ({ user, currentFilter, onFilterChange, onSignInClick, onSearchClick, onUploadClick }) => {
+const Navbar = ({ user, profile, currentFilter, onFilterChange, onSignInClick, onSearchClick, onUploadClick }) => {
   const [isBrowseOpen, setIsBrowseOpen] = useState(false);
   const [isUserOpen, setIsUserOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -183,14 +183,28 @@ const Navbar = ({ user, currentFilter, onFilterChange, onSignInClick, onSearchCl
                         <Ghost size={16} /> Anime
                       </div>
                       <div 
-                        className="dropdown-item"
-                        onClick={() => {
-                          const section = document.getElementById('movies-section');
-                          if (section) section.scrollIntoView({ behavior: 'smooth' });
-                          setIsBrowseOpen(false);
-                        }}
+                        className={`dropdown-item${currentFilter === 'action' ? ' active' : ''}`}
+                        onClick={() => handleFilterClick('action')}
                       >
-                        <LayoutGrid size={16} /> Genres
+                        Action
+                      </div>
+                      <div 
+                        className={`dropdown-item${currentFilter === 'comedy' ? ' active' : ''}`}
+                        onClick={() => handleFilterClick('comedy')}
+                      >
+                        Comedy
+                      </div>
+                      <div 
+                        className={`dropdown-item${currentFilter === 'horror' ? ' active' : ''}`}
+                        onClick={() => handleFilterClick('horror')}
+                      >
+                        Horror
+                      </div>
+                      <div 
+                        className={`dropdown-item${currentFilter === 'romance' ? ' active' : ''}`}
+                        onClick={() => handleFilterClick('romance')}
+                      >
+                        Romance
                       </div>
                     </div>
                   </div>
@@ -305,10 +319,10 @@ const Navbar = ({ user, currentFilter, onFilterChange, onSignInClick, onSearchCl
                 overflow: 'hidden',
                 border: '1.5px solid rgba(255,255,255,0.1)'
               }}>
-                {user.user_metadata?.avatar_url ? (
-                  <img src={user.user_metadata.avatar_url} alt="User" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="User" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  (user.email || 'U').charAt(0).toUpperCase()
+                  (profile?.username || user?.email || 'U').charAt(0).toUpperCase()
                 )}
               </div>
               
@@ -343,7 +357,7 @@ const Navbar = ({ user, currentFilter, onFilterChange, onSignInClick, onSearchCl
                 >
                   <div style={{ padding: '0.5rem 0.75rem', marginBottom: '0.5rem' }}>
                     <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'white', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {user.user_metadata?.full_name || user.email.split('@')[0]}
+                      {profile?.username || user.user_metadata?.full_name || user.email.split('@')[0]}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                       {user.user_metadata?.role === 'admin' ? 'Administrator' : 'Standard Member'}

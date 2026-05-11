@@ -212,7 +212,10 @@ const SignInModal = ({ isOpen, onClose, onSwitchToSignUp }) => {
                 type="button"
                 onClick={async () => {
                   try {
-                    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+                    const { error } = await supabase.auth.signInWithOAuth({ 
+                      provider: 'google',
+                      options: { redirectTo: window.location.origin }
+                    });
                     if (error) throw error;
                   } catch (error) {
                     console.error('Error logging in with Google:', error.message);

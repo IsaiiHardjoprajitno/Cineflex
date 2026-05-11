@@ -1,0 +1,9 @@
+name = "cineflex"
+compatibility_date = "2026-05-11"
+pages_build_output_dir = "dist"
+
+[vars]
+# Add your environment variables here if you want them to be available to your build process
+# However, for production, it's safer to add them via the Cloudflare Dashboard.
+VITE_SUPABASE_URL = "https://lrtuqrrofxnhvgterygj.supabase.co"
+VITE_TMDB_API_KEY = "25e62ced5b4fe2aafa95eed221c57583"

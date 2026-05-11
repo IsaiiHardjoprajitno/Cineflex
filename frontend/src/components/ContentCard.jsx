@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Tv, Film, Star } from 'lucide-react';
+import { Play, Tv, Film, Star, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 // Gradient palettes for cards without thumbnails
@@ -18,7 +18,7 @@ const hashTitle = (title = '') => {
   return Math.abs(h) % GRADIENTS.length;
 };
 
-const ContentCard = ({ item, onPlay }) => {
+const ContentCard = ({ item, onPlay, isAdmin, onDelete }) => {
   const isTvShow = item.type === 'tvshow';
   const gradient = GRADIENTS[hashTitle(item.title)];
   const dateStr = item.created_at
@@ -42,9 +42,9 @@ const ContentCard = ({ item, onPlay }) => {
       <div style={{
         position: 'relative',
         width: '100%',
-        aspectRatio: '16/9',
-        background: item.backdrop_url || item.poster_url 
-          ? `url(${item.backdrop_url || item.poster_url}) center/cover no-repeat` 
+        aspectRatio: '2/3',
+        background: item.poster_url || item.backdrop_url 
+          ? `url(${item.poster_url || item.backdrop_url}) center/cover no-repeat` 
           : gradient,
         display: 'flex',
         alignItems: 'center',
@@ -58,132 +58,125 @@ const ContentCard = ({ item, onPlay }) => {
           opacity: 0.5,
         }} />
 
-        {/* Play button */}
+        {/* Hover overlay with play button */}
         <motion.div
-          whileHover={{ scale: 1.15 }}
+          initial={{ opacity: 0 }}
+          whileHover={{ opacity: 1 }}
           style={{
-            width: 56,
-            height: 56,
-            borderRadius: '50%',
-            background: 'rgba(229,9,20,0.9)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 0 0 12px rgba(229,9,20,0.15)',
-            position: 'relative',
-            zIndex: 2,
+            position: 'absolute', inset: 0,
+            background: 'rgba(0,0,0,0.6)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            zIndex: 4,
+            transition: 'opacity 0.3s'
           }}
         >
-          <Play size={22} fill="white" color="white" style={{ marginLeft: 3 }} />
+          <motion.div
+            whileHover={{ scale: 1.15 }}
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: '50%',
+              background: 'rgba(229,9,20,0.9)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 0 0 12px rgba(229,9,20,0.15)',
+            }}
+          >
+            <Play size={22} fill="white" color="white" style={{ marginLeft: 3 }} />
+          </motion.div>
         </motion.div>
+
+        {/* Admin Actions */}
+        {isAdmin && (
+          <div style={{ position: 'absolute', top: '0.75rem', right: '0.75rem', zIndex: 10 }}>
+            <button
+              onClick={(e) => { e.stopPropagation(); onDelete(); }}
+              style={{
+                background: 'rgba(239, 68, 68, 0.2)',
+                backdropFilter: 'blur(8px)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                color: '#ef4444',
+                padding: '6px',
+                borderRadius: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.2s'
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.4)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.2)'}
+              title="Delete Content"
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        )}
 
         {/* Type badge */}
         <div style={{
           position: 'absolute', top: '0.75rem', left: '0.75rem', zIndex: 3,
         }}>
           <span style={{
-            background: isTvShow ? 'var(--primary)' : 'rgba(255,255,255,0.15)',
+            background: isTvShow ? 'var(--primary)' : 'rgba(0,0,0,0.4)',
             backdropFilter: 'blur(6px)',
             padding: '3px 9px',
             borderRadius: '99px',
-            fontSize: '0.68rem',
-            fontWeight: 700,
+            fontSize: '0.62rem',
+            fontWeight: 800,
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
             display: 'flex',
             alignItems: 'center',
             gap: 4,
-            border: `1px solid ${isTvShow ? 'rgba(229,9,20,0.4)' : 'rgba(255,255,255,0.2)'}`,
+            border: `1px solid ${isTvShow ? 'rgba(229,9,20,0.4)' : 'rgba(255,255,255,0.1)'}`,
           }}>
-            {isTvShow ? <Tv size={10} /> : <Film size={10} />}
-            {isTvShow ? 'TV Show' : 'Movie'}
+            {isTvShow ? <Tv size={9} /> : <Film size={9} />}
+            {isTvShow ? 'TV' : 'Movie'}
           </span>
         </div>
 
-        {/* Rating and HD badges */}
+        {/* Rating badge */}
         <div style={{
-          position: 'absolute', bottom: '0.75rem', right: '0.75rem', zIndex: 3,
-          display: 'flex', gap: '0.5rem', alignItems: 'center'
+          position: 'absolute', bottom: '0.75rem', left: '0.75rem', zIndex: 3,
         }}>
           {item.rating && (
             <span style={{
               background: 'rgba(0,0,0,0.65)',
               backdropFilter: 'blur(4px)',
-              padding: '2px 6px',
+              padding: '2px 7px',
               borderRadius: '4px',
               fontSize: '0.65rem',
-              fontWeight: 700,
+              fontWeight: 800,
               display: 'flex',
               alignItems: 'center',
-              gap: '3px',
-              color: 'white'
+              gap: '4px',
+              color: '#FFB800'
             }}>
               <Star size={10} fill="#FFB800" color="#FFB800" /> {(item.rating).toFixed(1)}
             </span>
           )}
-          <span style={{
-            background: 'rgba(0,0,0,0.55)',
-            backdropFilter: 'blur(4px)',
-            padding: '2px 7px',
-            borderRadius: '4px',
-            fontSize: '0.65rem',
-            fontWeight: 800,
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
-            color: '#ffd700',
-          }}>HD</span>
         </div>
       </div>
 
       {/* Card body */}
-      <div style={{ padding: '1.1rem 1.25rem 1.25rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <h3 style={{ margin: '0 0 0.2rem 0', fontSize: '1.05rem', fontWeight: 700, lineHeight: 1.3 }}>
+      <div style={{ padding: '0.9rem 1rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+        <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {item.title}
         </h3>
-
-        {isTvShow && item.season && item.episode && (
-          <div style={{
-            color: 'var(--primary)',
-            fontSize: '0.8rem',
-            fontWeight: 700,
-            marginBottom: '0.5rem',
-            letterSpacing: '0.02em',
-          }}>
-            Season {item.season} &bull; Episode {item.episode}
-          </div>
-        )}
-
-        <p style={{
-          color: 'var(--text-muted)',
-          fontSize: '0.85rem',
-          margin: '0 0 1rem 0',
-          lineHeight: 1.5,
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-          flex: 1,
-        }}>
-          {item.description || 'No description available for this content.'}
-        </p>
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
-          {dateStr && (
-            <span style={{ color: 'var(--text-dim)', fontSize: '0.75rem' }}>{dateStr}</span>
-          )}
-          <button
-            style={{
-              padding: '0.45rem 1rem',
-              fontSize: '0.85rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              marginLeft: 'auto',
-            }}
-            onClick={e => { e.stopPropagation(); onPlay && onPlay(item); }}
-          >
-            <Play size={13} fill="white" /> Watch
-          </button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span style={{ color: 'var(--text-dim)', fontSize: '0.75rem', fontWeight: 600 }}>
+            {item.release_date ? item.release_date.split('-')[0] : (dateStr ? dateStr.split(',')[1]?.trim() : '')}
+          </span>
+          <span style={{
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            padding: '1px 5px',
+            borderRadius: '4px',
+            fontSize: '0.6rem',
+            fontWeight: 800,
+            color: 'var(--text-muted)'
+          }}>HD</span>
         </div>
       </div>
     </motion.div>

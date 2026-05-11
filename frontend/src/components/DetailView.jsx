@@ -1,6 +1,10 @@
-import React, { useEffect } from 'react';
-import { ArrowLeft, Play, Plus, Download, VolumeX } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowLeft, Play, Plus, Check, Download, VolumeX } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import VideoPlayer from './VideoPlayer';
+import ContentService from '../services/ContentService';
+import ContentCard from './ContentCard';
+import ReviewSection from './ReviewSection';
+import { Helmet } from 'react-helmet-async';
 
 // --- DUMMY DATA FOR MVP ---
 const DUMMY_EPISODES = [
@@ -19,11 +23,13 @@ const DUMMY_CAST = [
 ];
 // --------------------------
 
-const DetailView = ({ item, onClose }) => {
+const DetailView = ({ item, onClose, isLiked, onToggleWatchlist, user, relatedContent = [] }) => {
+  const [showPlayer, setShowPlayer] = React.useState(false);
+
   // Scroll to top when mounted
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [item]);
 
   if (!item) return null;
 
@@ -34,9 +40,10 @@ const DetailView = ({ item, onClose }) => {
 
   return (
     <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+      initial={{ opacity: 0, scale: 1.05, filter: 'blur(10px)' }}
+      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+      exit={{ opacity: 0, scale: 0.95, filter: 'blur(20px)' }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       style={{
         position: 'absolute',
         top: 0, left: 0, right: 0,
@@ -46,6 +53,13 @@ const DetailView = ({ item, onClose }) => {
         paddingBottom: '6rem'
       }}
     >
+      <Helmet>
+        <title>{title} — Cineflex</title>
+        <meta name="description" content={description.slice(0, 160)} />
+        <meta property="og:title" content={`${title} — Watch on Cineflex`} />
+        <meta property="og:description" content={description.slice(0, 160)} />
+        <meta property="og:image" content={bgImage} />
+      </Helmet>
       {/* ─── Hero Background ─── */}
       <div style={{
         position: 'relative',
@@ -145,18 +159,27 @@ const DetailView = ({ item, onClose }) => {
           </div>
 
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-            <button style={{ 
-              display: 'flex', alignItems: 'center', gap: '0.5rem',
-              padding: '0.9rem 2.5rem', fontSize: '1.1rem', borderRadius: '12px'
-            }}>
+            <button 
+              onClick={() => setShowPlayer(true)}
+              style={{ 
+                display: 'flex', alignItems: 'center', gap: '0.5rem',
+                padding: '0.9rem 2.5rem', fontSize: '1.1rem', borderRadius: '12px'
+              }}
+            >
               <Play size={20} fill="currentColor" /> Play
             </button>
-            <button style={{ 
-              display: 'flex', alignItems: 'center', gap: '0.5rem',
-              background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.1)',
-              padding: '0.9rem 1.5rem', fontSize: '1rem', borderRadius: '12px'
-            }}>
-              <Plus size={20} color="var(--primary)" /> Add to Watchlist
+            <button 
+              onClick={(e) => { e.stopPropagation(); onToggleWatchlist(); }}
+              style={{ 
+                display: 'flex', alignItems: 'center', gap: '0.5rem',
+                background: isLiked ? 'rgba(74, 222, 128, 0.1)' : 'rgba(255,255,255,0.1)', 
+                border: isLiked ? '1px solid rgba(74, 222, 128, 0.2)' : '1px solid rgba(255,255,255,0.1)',
+                padding: '0.9rem 1.5rem', fontSize: '1rem', borderRadius: '12px',
+                color: isLiked ? '#4ade80' : 'white'
+              }}
+            >
+              {isLiked ? <Check size={20} /> : <Plus size={20} color="var(--primary)" />} 
+              {isLiked ? 'In Watchlist' : 'Add to Watchlist'}
             </button>
             <button style={{ 
               background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.1)',
@@ -177,28 +200,41 @@ const DetailView = ({ item, onClose }) => {
         <span style={{ color: 'white', fontWeight: 600 }}>{title}</span>
       </div>
 
-      {/* ─── Episodes & Cast Section (Hidden until real data) ─── */}
+      {/* ─── Reviews & Ratings ─── */}
+      <div style={{ padding: '0 3rem' }}>
+        <ReviewSection contentId={item.id} user={user} />
+      </div>
 
-      {/* ─── Details Section ─── */}
-      <section style={{ padding: '0 3rem' }}>
-        <h3 className="section-header-accent" style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '1.5rem' }}>Details</h3>
-        
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '4rem' }}>
-          <div>
-            <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.75rem' }}>Overview</h4>
-            <p style={{ color: 'var(--text-muted)', lineHeight: 1.6, fontSize: '0.95rem' }}>
-              {description}
-            </p>
+      {/* ─── Related Content ─── */}
+      {relatedContent.length > 0 && (
+        <section style={{ padding: '4rem 3rem' }}>
+          <h3 className="section-header-accent" style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '2rem' }}>More Like This</h3>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gap: '1.5rem',
+          }}>
+            {relatedContent.slice(0, 4).map(rc => (
+              <ContentCard key={rc.id} item={rc} onPlay={() => window.scrollTo({top: 0, behavior: 'smooth'})} />
+            ))}
           </div>
-          <div>
-            <h4 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.75rem' }}>Information</h4>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <p>Release Date: {item.release_date || 'Unknown'}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
+      {/* ─── Video Player Overlay ─── */}
+      <AnimatePresence>
+        {showPlayer && (
+          <VideoPlayer
+            src={item.file_url}
+            title={item.title}
+            initialTime={item.last_position || 0}
+            onClose={() => setShowPlayer(false)}
+            onProgress={(time) => {
+              if (user) ContentService.saveProgress(user.id, item.id, time);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

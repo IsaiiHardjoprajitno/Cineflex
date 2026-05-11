@@ -21,20 +21,20 @@ const TopTenSection = ({ items = [] }) => {
   const displayItems = items.length >= 5 ? items.slice(0, 10) : DUMMY_TOP_10;
 
   return (
-    <section style={{ padding: '4rem 0 2rem', overflow: 'hidden' }}>
+    <section style={{ padding: '3rem 0 1rem', overflow: 'hidden' }}>
       
       {/* Header */}
       <div style={{ 
         display: 'flex', 
         alignItems: 'center', 
-        gap: '1rem', 
+        gap: '0.75rem', 
         padding: '0 3rem',
-        marginBottom: '2rem'
+        marginBottom: '1.5rem'
       }}>
-        <h2 className="text-hollow-red" style={{ fontSize: '4.5rem', margin: 0, lineHeight: 1 }}>
+        <h2 className="text-hollow-red" style={{ fontSize: '3.2rem', margin: 0, lineHeight: 1 }}>
           TOP 10
         </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', fontWeight: 800, fontSize: '0.9rem', letterSpacing: '0.2em' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', fontWeight: 800, fontSize: '0.7rem', letterSpacing: '0.2em', opacity: 0.8 }}>
           <span>CONTENT</span>
           <span>TODAY</span>
         </div>
@@ -47,15 +47,15 @@ const TopTenSection = ({ items = [] }) => {
         style={{
           display: 'flex',
           overflowX: 'auto',
-          gap: '1.5rem',
-          padding: '0 3rem 2rem 3rem',
+          gap: '1rem',
+          padding: '0 3rem 1.5rem 3.5rem',
           scrollBehavior: 'smooth',
           position: 'relative'
         }}
       >
         {displayItems.map((item, index) => {
           const number = index + 1;
-          const imageUrl = item.image || item.file_url || DUMMY_TOP_10[index]?.image || DUMMY_TOP_10[0].image;
+          const imageUrl = item.poster_url || item.image || item.file_url || DUMMY_TOP_10[index]?.image || DUMMY_TOP_10[0].image;
 
           return (
             <motion.div 
@@ -66,23 +66,24 @@ const TopTenSection = ({ items = [] }) => {
               transition={{ delay: index * 0.05 }}
               style={{
                 position: 'relative',
-                minWidth: '220px',
-                height: '320px',
+                minWidth: '160px',
+                height: '240px',
                 flexShrink: 0,
                 cursor: 'pointer'
               }}
-              whileHover={{ y: -10 }}
+              whileHover={{ y: -8, scale: 1.02 }}
             >
               {/* Massive hollow number overlapping the left edge */}
               <div 
                 className="text-hollow-number"
                 style={{
                   position: 'absolute',
-                  left: number === 10 ? '-45px' : '-25px', // Adjust for double digits
-                  bottom: '10px',
-                  fontSize: '9rem',
+                  left: number === 10 ? '-42px' : '-22px', 
+                  bottom: '-5px',
+                  fontSize: '7rem',
                   zIndex: 10,
-                  pointerEvents: 'none'
+                  pointerEvents: 'none',
+                  opacity: 0.9
                 }}
               >
                 {number}
@@ -92,13 +93,13 @@ const TopTenSection = ({ items = [] }) => {
               <div style={{
                 width: '100%',
                 height: '100%',
-                borderRadius: '12px',
+                borderRadius: '8px',
                 overflow: 'hidden',
                 background: 'var(--bg-card)',
-                boxShadow: '0 10px 30px rgba(0,0,0,0.5)',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
                 position: 'relative',
                 zIndex: 5,
-                border: '1px solid rgba(255,255,255,0.05)'
+                border: '1px solid rgba(255,255,255,0.08)'
               }}>
                 <img 
                   src={imageUrl} 
@@ -112,8 +113,8 @@ const TopTenSection = ({ items = [] }) => {
                 <div style={{
                   position: 'absolute',
                   bottom: 0, left: 0, right: 0,
-                  height: '40%',
-                  background: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)',
+                  height: '35%',
+                  background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)',
                   zIndex: 2
                 }} />
               </div>
